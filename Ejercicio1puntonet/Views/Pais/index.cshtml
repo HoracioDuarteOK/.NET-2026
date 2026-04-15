@@ -1,0 +1,65 @@
+﻿@model Ejercicio1puntonet.Models.PaisIndexViewModel
+
+<h2>Paises</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div style="color:red">@TempData["Error"]</div>
+}
+
+<form method="get" asp-action="Index">
+    <input type="text" name="search" value="@Model.Search" placeholder="Buscar por nombre" />
+    <button type="submit">Buscar</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>FechaFundacion</th>
+            <th>Confederacion</th>
+            <th>Deporte</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model.Paises != null)
+    {
+        foreach (var p in Model.Paises)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Nombre</td>
+                <td>@(p.FechaFundacion.ToString("yyyy-MM-dd"))</td>
+                <td>@p.Confederacion?.Nombre</td>
+                <td>@p.Deporte?.Nombre</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@p.Id">Editar</a> |
+                    <a asp-action="Delete" asp-route-id="@p.Id">Eliminar</a>
+                </td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>
+
+@{
+    var totalPages = (int)System.Math.Ceiling((double)Model.TotalItems / Model.PageSize);
+}
+
+<div>
+    Página @Model.Page de @totalPages
+    @if (Model.Page > 1)
+    {
+        <a asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize" asp-route-search="@Model.Search">Anterior</a>
+    }
+    @if (Model.Page < totalPages)
+    {
+        <a asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize" asp-route-search="@Model.Search">Siguiente</a>
+    }
+</div>
+
+<p>
+    <a asp-action="Create">Crear nuevo</a>
+</p>

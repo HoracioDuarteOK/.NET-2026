@@ -1,0 +1,37 @@
+@model Ejercicio1puntonet.Models.Pais
+
+<h2>Editar País</h2>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div style="color:red">
+        @foreach (var state in ViewData.ModelState.Values)
+        {
+            foreach (var err in state.Errors)
+            {
+                <div>@err.ErrorMessage</div>
+            }
+        }
+    </div>
+}
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div>
+        <label>Nombre</label>
+        <input asp-for="Nombre" />
+    </div>
+    <div>
+        <label>Fecha de Fundación</label>
+        <input asp-for="FechaFundacion" type="date" />
+    </div>
+    <div>
+        <label>Confederación</label>
+        @Html.DropDownListFor(model => model.ConfederacionId, new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewBag.Confederaciones, "Id", "Nombre", Model.ConfederacionId), "-- Seleccionar --")
+    </div>
+    <div>
+        <label>Deporte</label>
+        @Html.DropDownListFor(model => model.DeporteId, new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewBag.Deportes, "Id", "Nombre", Model.DeporteId), "-- Seleccionar --")
+    </div>
+    <button type="submit">Guardar</button>
+</form>
