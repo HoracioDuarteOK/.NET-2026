@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Linq;
 using Ejercicio1puntonet;
 using Ejercicio1puntonet.Models;
 
@@ -7,9 +6,14 @@ namespace Ejercicio1puntonet.Controllers
 {
     public class PaisController : Controller
     {
-        private PaisNegocio negocio = new PaisNegocio();
+        private readonly PaisNegocio negocio;
 
-        public IActionResult Index(int page = 1, int pageSize = 5, string search = null)
+        public PaisController(PaisNegocio negocio)
+        {
+            this.negocio = negocio;
+        }
+
+        public IActionResult Index(int page = 1, int pageSize = 5, string? search = null)
         {
             var result = negocio.ListarPaginado(page, pageSize, search);
             var model = new PaisIndexViewModel
@@ -26,8 +30,8 @@ namespace Ejercicio1puntonet.Controllers
 
         public IActionResult Create()
         {
-            ViewBag.Confederaciones = BaseDeDatos.Confederaciones;
-            ViewBag.Deportes = BaseDeDatos.Deportes;
+            ViewBag.Confederaciones = negocio.ObtenerConfederaciones();
+            ViewBag.Deportes = negocio.ObtenerDeportes();
             return View();
         }
 
@@ -42,8 +46,8 @@ namespace Ejercicio1puntonet.Controllers
             catch (System.Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                ViewBag.Confederaciones = BaseDeDatos.Confederaciones;
-                ViewBag.Deportes = BaseDeDatos.Deportes;
+                ViewBag.Confederaciones = negocio.ObtenerConfederaciones();
+                ViewBag.Deportes = negocio.ObtenerDeportes();
                 return View(pais);
             }
         }
@@ -53,8 +57,8 @@ namespace Ejercicio1puntonet.Controllers
             var pais = negocio.ObtenerPorId(id);
             if (pais == null) return NotFound();
 
-            ViewBag.Confederaciones = BaseDeDatos.Confederaciones;
-            ViewBag.Deportes = BaseDeDatos.Deportes;
+            ViewBag.Confederaciones = negocio.ObtenerConfederaciones();
+            ViewBag.Deportes = negocio.ObtenerDeportes();
             return View(pais);
         }
 
@@ -69,8 +73,8 @@ namespace Ejercicio1puntonet.Controllers
             catch (System.Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                ViewBag.Confederaciones = BaseDeDatos.Confederaciones;
-                ViewBag.Deportes = BaseDeDatos.Deportes;
+                ViewBag.Confederaciones = negocio.ObtenerConfederaciones();
+                ViewBag.Deportes = negocio.ObtenerDeportes();
                 return View(pais);
             }
         }

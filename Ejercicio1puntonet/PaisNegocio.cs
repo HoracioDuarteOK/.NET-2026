@@ -1,23 +1,39 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Ejercicio1puntonet.Data;
 using Ejercicio1puntonet.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ejercicio1puntonet
 {
     public class PaisNegocio
     {
-        public IEnumerable<Pais> Listar()
+        private readonly AppDbContext _context;
+
+        public PaisNegocio(AppDbContext context)
         {
-            return BaseDeDatos.Paises;
+            _context = context;
         }
 
-        public (IEnumerable<Pais> items, int total) ListarPaginado(int page, int pageSize, string search)
+        public IEnumerable<Pais> Listar()
         {
-            var query = BaseDeDatos.Paises.AsQueryable();
+            return _context.Paises
+                .Include(p => p.Confederacion)
+                .Include(p => p.Deporte)
+                .OrderBy(p => p.Id)
+                .ToList();
+        }
+
+        public (IEnumerable<Pais> items, int total) ListarPaginado(int page, int pageSize, string? search)
+        {
+            var query = _context.Paises
+                .Include(p => p.Confederacion)
+                .Include(p => p.Deporte)
+                .AsQueryable();
             if (!string.IsNullOrEmpty(search))
             {
-                query = query.Where(p => p.Nombre != null && p.Nombre.Contains(search, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(p => p.Nombre.Contains(search));
             }
 
             var total = query.Count();
@@ -30,9 +46,12 @@ namespace Ejercicio1puntonet
             return (items, total);
         }
 
-        public Pais ObtenerPorId(int id)
+        public Pais? ObtenerPorId(int id)
         {
-            return BaseDeDatos.Paises.FirstOrDefault(p => p.Id == id);
+            return _context.Paises
+                .Include(p => p.Confederacion)
+                .Include(p => p.Deporte)
+                .FirstOrDefault(p => p.Id == id);
         }
 
         public void Agregar(Pais pais)
@@ -43,22 +62,17 @@ namespace Ejercicio1puntonet
             if (pais.FechaFundacion > DateTime.Now)
                 throw new Exception("Fecha inválida");
 
-            if (!BaseDeDatos.Confederaciones.Any(c => c.Id == pais.ConfederacionId))
+            if (!_context.Confederaciones.Any(c => c.Id == pais.ConfederacionId))
                 throw new Exception("Confederación inválida");
 
-            if (!BaseDeDatos.Deportes.Any(d => d.Id == pais.DeporteId))
+            if (!_context.Deportes.Any(d => d.Id == pais.DeporteId))
                 throw new Exception("Deporte inválido");
 
-            if (BaseDeDatos.Paises.Any(p => string.Equals(p.Nombre, pais.Nombre, StringComparison.OrdinalIgnoreCase)))
+            if (_context.Paises.Any(p => p.Nombre.ToLower() == pais.Nombre.ToLower()))
                 throw new Exception("Ya existe un país con ese nombre");
 
-            // asignar Id incremental
-            pais.Id = BaseDeDatos.Paises.Any() ? BaseDeDatos.Paises.Max(p => p.Id) + 1 : 1;
-            // establecer referencias
-            pais.Confederacion = BaseDeDatos.Confederaciones.FirstOrDefault(c => c.Id == pais.ConfederacionId);
-            pais.Deporte = BaseDeDatos.Deportes.FirstOrDefault(d => d.Id == pais.DeporteId);
-
-            BaseDeDatos.Paises.Add(pais);
+            _context.Paises.Add(pais);
+            _context.SaveChanges();
         }
 
         public void Actualizar(Pais pais)
@@ -73,21 +87,20 @@ namespace Ejercicio1puntonet
             if (pais.FechaFundacion > DateTime.Now)
                 throw new Exception("Fecha inválida");
 
-            if (!BaseDeDatos.Confederaciones.Any(c => c.Id == pais.ConfederacionId))
+            if (!_context.Confederaciones.Any(c => c.Id == pais.ConfederacionId))
                 throw new Exception("Confederación inválida");
 
-            if (!BaseDeDatos.Deportes.Any(d => d.Id == pais.DeporteId))
+            if (!_context.Deportes.Any(d => d.Id == pais.DeporteId))
                 throw new Exception("Deporte inválido");
 
-            if (BaseDeDatos.Paises.Any(p => p.Id != pais.Id && string.Equals(p.Nombre, pais.Nombre, StringComparison.OrdinalIgnoreCase)))
+            if (_context.Paises.Any(p => p.Id != pais.Id && p.Nombre.ToLower() == pais.Nombre.ToLower()))
                 throw new Exception("Ya existe otro país con ese nombre");
 
             existente.Nombre = pais.Nombre;
             existente.FechaFundacion = pais.FechaFundacion;
             existente.ConfederacionId = pais.ConfederacionId;
             existente.DeporteId = pais.DeporteId;
-            existente.Confederacion = BaseDeDatos.Confederaciones.FirstOrDefault(c => c.Id == pais.ConfederacionId);
-            existente.Deporte = BaseDeDatos.Deportes.FirstOrDefault(d => d.Id == pais.DeporteId);
+            _context.SaveChanges();
         }
 
         public void Eliminar(int id)
@@ -100,7 +113,18 @@ namespace Ejercicio1puntonet
             if (existente.FechaFundacion.Year < 1950)
                 throw new Exception("No se puede eliminar un país fundado antes de 1950");
 
-            BaseDeDatos.Paises.Remove(existente);
+            _context.Paises.Remove(existente);
+            _context.SaveChanges();
+        }
+
+        public IEnumerable<Confederacion> ObtenerConfederaciones()
+        {
+            return _context.Confederaciones.OrderBy(c => c.Nombre).ToList();
+        }
+
+        public IEnumerable<Deporte> ObtenerDeportes()
+        {
+            return _context.Deportes.OrderBy(d => d.Nombre).ToList();
         }
     }
 }
