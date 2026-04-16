@@ -1,8 +1,8 @@
 # Ejercicios .NET 2026
 
 Este repositorio contiene el prototipo evolucionado durante los ejercicios 1, 2 y 3.
-Actualmente incluye una aplicacion MVC con persistencia en SQL Server y una capa de
-servicios REST con ASP.NET Core Web API.
+Actualmente incluye una aplicacion MVC con persistencia en SQL Server, una capa de
+servicios REST con ASP.NET Core Web API y un frontend en React para busqueda responsive.
 
 Aplicacion ASP.NET Core MVC para gestion de paises, confederaciones y deportes.
 
@@ -10,10 +10,12 @@ Aplicacion ASP.NET Core MVC para gestion de paises, confederaciones y deportes.
 
 - ASP.NET Core MVC
 - ASP.NET Core Web API
+- React
 - Entity Framework Core
 - SQL Server (LocalDB)
 - LINQ
 - Swagger (OpenAPI)
+- Bootstrap
 
 ## Requisitos
 
@@ -33,7 +35,7 @@ Valor actual:
 
 Si usas otra instancia de SQL Server, actualiza ese valor.
 
-## Como ejecutar
+## Como ejecutar el backend
 
 Desde la carpeta `Ejercicio1puntonet`:
 
@@ -42,6 +44,32 @@ Desde la carpeta `Ejercicio1puntonet`:
 3. `dotnet run`
 
 La aplicacion queda disponible en la URL indicada por consola (por defecto `http://localhost:5078`).
+
+## Frontend React (Ejercicio 4)
+
+El frontend se encuentra en la carpeta `frontend-react` y consume la Web API del backend.
+
+### Ejecutar en desarrollo
+
+Desde la carpeta `frontend-react`:
+
+1. `npm install`
+2. `npm run dev`
+
+Por defecto Vite levanta el frontend en `http://localhost:5173`.
+
+### Busqueda responsive
+
+La interfaz implementa:
+
+- busqueda por nombre sobre `Pais`
+- tabla en pantallas medianas y grandes
+- tarjetas en celulares
+- estados de carga, error y sin resultados
+
+Si necesitas cambiar la URL del backend, puedes definir la variable:
+
+- `VITE_API_BASE_URL`
 
 ## Capa Web API (Ejercicio 3)
 
@@ -71,6 +99,12 @@ Codigos HTTP implementados:
 - `404 NotFound` cuando el recurso no existe.
 - `409 Conflict` para conflictos de negocio (duplicados o regla de eliminacion).
 
+## Integracion frontend + API
+
+- Backend: `http://localhost:5078`
+- Frontend React: `http://localhost:5173`
+- CORS habilitado para permitir el consumo del frontend en desarrollo.
+
 ## Migraciones
 
 - Crear una migracion: `dotnet ef migrations add NombreMigracion`
@@ -84,3 +118,4 @@ Codigos HTTP implementados:
 - `Ejercicio1puntonet/Controllers/PaisController.cs`: acciones MVC para el CRUD.
 - `Ejercicio1puntonet/Controllers/PaisesApiController.cs`: endpoints REST del ejercicio 3.
 - `Ejercicio1puntonet/Models/PaisUpsertRequest.cs`: contrato de entrada para POST/PUT.
+- `frontend-react/`: interfaz en React para el ejercicio 4.
