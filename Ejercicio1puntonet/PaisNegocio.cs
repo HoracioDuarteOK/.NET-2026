@@ -109,7 +109,7 @@ namespace Ejercicio1puntonet
             if (existente == null)
                 throw new Exception("País no encontrado");
 
-            // Regla de negocio: no permitir eliminar países fundados antes de 1950
+            // Regla de negocio: no se elimina un pais fundado antes de 1950.
             if (existente.FechaFundacion.Year < 1950)
                 throw new Exception("No se puede eliminar un país fundado antes de 1950");
 

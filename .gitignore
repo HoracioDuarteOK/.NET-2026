@@ -25,3 +25,9 @@ Thumbs.db
 # Local secrets/config overrides
 appsettings.Local.json
 appsettings.*.local.json
+
+# Certificates and local databases
+*.pfx
+*.db
+*.db-shm
+*.db-wal
